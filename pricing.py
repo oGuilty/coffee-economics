@@ -1,8 +1,6 @@
-"""Подбор цены по продажам за два сопоставимых месяца."""
 from decimal import Decimal
-
 from app import profit
-
+''' ИДЕЯ КОНКРЕТНО ЭТОГО ПУНКТА ПРЕДЛОЖИЛ ИИ. ОДНАКО АЛГОРИТМ КОДА ЭКОНОМИЕЧСКИ ЗАДАЛ Я'''
 
 def price_options(price1: int, sales1: int, price2: int, sales2: int,
                   cost: Decimal, fixed: Decimal, capacity: int,
@@ -19,7 +17,6 @@ def price_options(price1: int, sales1: int, price2: int, sales2: int,
 
     options = []
     for price in range(low, high + 1):
-        # Прямая через две точки. Округляем спрос вниз до целых чашек.
         demand = sales1 + (price - price1) * (sales2 - sales1) // (price2 - price1)
         cups = min(capacity, max(0, demand))
         income = profit(cups, price - cost, fixed)
