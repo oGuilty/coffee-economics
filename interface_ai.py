@@ -198,6 +198,8 @@ def main() -> None:
     from pricing_ui import add_pricing_tab
     actions.append(add_pricing_tab(tabs))
     tabs.select(tabs.tabs()[-1])
+    from inventory_ui import add_inventory_tab
+    actions.append(add_inventory_tab(tabs))
     window.bind("<Return>", lambda event: actions[tabs.index("current")]())
     calculate()
     window.mainloop()
@@ -205,6 +207,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 
 
 

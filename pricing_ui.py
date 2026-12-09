@@ -6,6 +6,34 @@ from tkinter import ttk
 from pricing import price_options
 
 
+def draw_profit(canvas: tk.Canvas, options: list, best_price: int) -> None:
+    """По горизонтали цена, по вертикали месячная прибыль."""
+    left, right, top, bottom = 100, 540, 16, 104
+    first, last = options[0][0], options[-1][0]
+    profits = [row[2] for row in options]
+    low, high = min(0, min(profits)), max(0, max(profits))
+    if high == low:
+        low, high = -1, 1
+
+    def y(value):
+        return bottom - float((value - low) / (high - low)) * (bottom - top)
+
+    for value in sorted({low, 0, high}):
+        canvas.create_line(left, y(value), right, y(value), fill="#d6ddd6")
+        canvas.create_text(left - 5, y(value), text=f"{value:,.2f}".replace(",", " "), anchor="e")
+    points = []
+    for price, cups, income in options:
+        x = left + (price - first) / max(1, last - first) * (right - left)
+        points.extend((x, y(income)))
+        if price == best_price:
+            best_x, best_y = x, y(income)
+    if len(options) > 1:
+        canvas.create_line(*points, fill="#285d46", width=2)
+        canvas.create_text(right, bottom + 15, text=f"{last} ₽", anchor="e")
+    canvas.create_text(left, bottom + 15, text=f"{first} ₽", anchor="w")
+    canvas.create_oval(best_x-4, best_y-4, best_x+4, best_y+4, fill="#b65529", outline="")
+
+
 def add_pricing_tab(tabs: ttk.Notebook):
     panel = ttk.Frame(tabs, padding=14)
     tabs.add(panel, text="Подобрать цену")
@@ -34,7 +62,10 @@ def add_pricing_tab(tabs: ttk.Notebook):
         table.heading(key, text=title)
         table.column(key, width=175, anchor="center")
 
+    canvas = tk.Canvas(panel, width=560, height=135, bg='white', highlightthickness=0)
+
     def calculate() -> None:
+        canvas.delete('all')
         table.delete(*table.get_children())
         try:
             values = [Decimal(field.get().strip().replace(",", ".")) for field in fields]
@@ -51,6 +82,7 @@ def add_pricing_tab(tabs: ttk.Notebook):
         ranked = sorted(options, key=lambda row: row[2], reverse=True)
         price, cups, income = ranked[0]
         result.config(text=f"Лучшая цена в диапазоне: {price} ₽. Продажи: {cups}. Прибыль: {income:,.2f} ₽".replace(",", " "))
+        draw_profit(canvas, options, price)
         for row in ranked[:5]:
             table.insert("", "end", values=(row[0], row[1], f"{row[2]:,.2f}".replace(",", " ")))
 
@@ -58,5 +90,8 @@ def add_pricing_tab(tabs: ttk.Notebook):
     result.pack(anchor="w", pady=8)
     ttk.Label(panel, text="Пять лучших вариантов по прибыли").pack(anchor="w")
     table.pack(anchor="w")
+    ttk.Label(panel, text="Прибыль за месяц (₽) при разных ценах. Точка — лучший вариант.").pack(anchor="w")
+    canvas.pack(anchor="w")
     calculate()
     return calculate
+
