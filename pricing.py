@@ -1,6 +1,5 @@
 from decimal import Decimal
 from app import profit
-''' ИДЕЯ КОНКРЕТНО ЭТОГО ПУНКТА ПРЕДЛОЖИЛ ИИ. ОДНАКО АЛГОРИТМ КОДА ЭКОНОМИЕЧСКИ ЗАДАЛ Я'''
 
 def price_options(price1: int, sales1: int, price2: int, sales2: int,
                   cost: Decimal, fixed: Decimal, capacity: int,

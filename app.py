@@ -44,7 +44,6 @@ def cournot(x: Decimal, y: Decimal, cost: Decimal, firms: int):
     return competition(x, y, cost) / (firms + 1)
 
 
-''' СЛЕДУЮЩАЯ СТРОКА СДЕЛАЛА ИИ , Я ЕГО ПОПРОСИЛ, Я ЗАБЫЛ ЧТО ЭТО ТАКОЕ '''
 if __name__ == "__main__":
     from interface_ai import main
     main()
